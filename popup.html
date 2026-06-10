@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CRM Table Exporter</title>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap');
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #0d0f18;
+        --surface: #151823;
+        --surface2: #1e2235;
+        --border: #313659;
+        --accent: #6aa3ff;
+        --accent2: #9b6dff;
+        --green: #34d972;
+        --yellow: #fbbf24;
+        --text: #f0f4ff;
+        --muted: #8b96c0;
+        --danger: #ff5f5f;
+        --font: 'JetBrains Mono', monospace;
+      }
+
+      body {
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--text);
+        width: 480px;
+        min-height: 200px;
+        max-height: 660px;
+        overflow-y: auto;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+
+      ::-webkit-scrollbar {
+        width: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 2px;
+      }
+
+      header {
+        padding: 14px 18px 13px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--surface);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+
+      .logo {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+
+      header h1 {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      header span {
+        color: var(--muted);
+        font-size: 11px;
+        display: block;
+        margin-top: 2px;
+      }
+
+      .section {
+        padding: 13px 18px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .section-title {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        margin-bottom: 9px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      select {
+        width: 100%;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 13px;
+        padding: 8px 11px;
+        outline: none;
+        cursor: pointer;
+        transition: border-color 0.15s;
+      }
+      select:hover,
+      select:focus {
+        border-color: var(--accent);
+      }
+
+      /* ── PRESETS ───────────────────────────────── */
+      .preset-row {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+      }
+      .preset-row select {
+        flex: 1;
+      }
+
+      .btn-preset-del {
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--muted);
+        font-size: 15px;
+        padding: 7px 10px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .btn-preset-del:hover {
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+
+      .btn-save-preset {
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--muted);
+        font-family: var(--font);
+        font-size: 11px;
+        padding: 7px 11px;
+        cursor: pointer;
+        transition: all 0.15s;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .btn-save-preset:hover {
+        color: var(--yellow);
+        border-color: var(--yellow);
+      }
+
+      .preset-info {
+        margin-top: 9px;
+        background: rgba(106, 163, 255, 0.08);
+        border: 1px solid rgba(106, 163, 255, 0.22);
+        border-radius: 7px;
+        padding: 9px 12px;
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.7;
+        display: none;
+      }
+      .preset-info.visible {
+        display: block;
+      }
+      .preset-info strong {
+        color: var(--accent);
+      }
+
+      /* ── TABS ──────────────────────────────────── */
+      .tabs {
+        display: flex;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+      }
+      .tab {
+        flex: 1;
+        padding: 10px 8px;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transition: all 0.15s;
+        text-transform: uppercase;
+      }
+      .tab.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+      .tab:hover:not(.active) {
+        color: var(--text);
+      }
+
+      .tab-panel {
+        display: none;
+      }
+      .tab-panel.active {
+        display: block;
+      }
+
+      /* ── COLUMNS ───────────────────────────────── */
+      .columns-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+        max-height: 200px;
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+
+      .col-check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 7px 10px;
+        cursor: pointer;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+        user-select: none;
+      }
+      .col-check:hover {
+        border-color: var(--accent);
+        background: #1a1f38;
+      }
+      .col-check.active {
+        border-color: var(--accent);
+        background: rgba(106, 163, 255, 0.1);
+      }
+
+      .col-check input[type='checkbox'] {
+        display: none;
+      }
+
+      .checkmark {
+        width: 16px;
+        height: 16px;
+        border: 1.5px solid var(--border);
+        border-radius: 4px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s;
+      }
+
+      .col-check.active .checkmark {
+        background: var(--accent);
+        border-color: var(--accent);
+        background: url('icons/check.svg') no-repeat center;
+        background-size: 10px 10px;
+      }
+      /* .col-check.active .checkmark::after {
+        content: '✓';
+        font-size: 10px;
+        color: #0d0f18;
+        font-weight: 800;
+      } */
+
+      .col-name {
+        font-size: 12px;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .col-actions {
+        display: flex;
+        gap: 7px;
+        margin-bottom: 9px;
+        align-items: center;
+      }
+
+      .btn-sm {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        color: var(--muted);
+        font-family: var(--font);
+        font-size: 11px;
+        padding: 8px;
+        cursor: pointer;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .btn-sm:hover {
+        color: var(--text);
+        border-color: var(--accent);
+      }
+
+      /* ── MAPPING TABLE ─────────────────────────── */
+      .mapping-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      .mapping-table th {
+        text-align: left;
+        padding: 5px 7px;
+        color: var(--muted);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--border);
+      }
+      .mapping-table td {
+        padding: 4px 6px;
+        border-bottom: 1px solid rgba(49, 54, 89, 0.4);
+        vertical-align: middle;
+      }
+      .mapping-table tr:last-child td {
+        border-bottom: none;
+      }
+      .map-arrow {
+        color: var(--muted);
+        text-align: center;
+        width: 22px;
+        font-size: 13px;
+      }
+
+      .map-source {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 11px;
+        padding: 5px 8px;
+        outline: none;
+        width: 100%;
+        transition: border-color 0.15s;
+      }
+      .map-source:focus {
+        border-color: var(--accent);
+      }
+
+      .btn-add-row {
+        margin-top: 8px;
+        background: transparent;
+        border: 1px dashed var(--border);
+        border-radius: 6px;
+        color: var(--muted);
+        font-family: var(--font);
+        font-size: 12px;
+        padding: 7px;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.15s;
+      }
+      .btn-add-row:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* ── FORMAT RULES ──────────────────────────── */
+      .rules-list {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .rule-row {
+        display: grid;
+        grid-template-columns: 100px 1fr 1fr 28px;
+        gap: 5px;
+        align-items: start;
+      }
+
+      input[type='text'],
+      select.small {
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 12px;
+        padding: 6px 9px;
+        outline: none;
+        transition: border-color 0.15s;
+        width: 100%;
+      }
+      input[type='text']:focus,
+      select.small:focus {
+        border-color: var(--accent);
+      }
+      input[type='text']::placeholder {
+        color: var(--muted);
+      }
+      input[type='text']:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+
+      .btn-del {
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        color: var(--muted);
+        font-size: 15px;
+        cursor: pointer;
+        padding: 4px 8px;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 1px;
+      }
+      .btn-del:hover {
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+
+      .btn-add {
+        margin-top: 7px;
+        background: transparent;
+        border: 1px dashed var(--border);
+        border-radius: 6px;
+        color: var(--muted);
+        font-family: var(--font);
+        font-size: 12px;
+        padding: 7px;
+        cursor: pointer;
+        width: 100%;
+        transition: all 0.15s;
+      }
+      .btn-add:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* ── FOOTER ────────────────────────────────── */
+      .footer {
+        padding: 13px 18px;
+        display: flex;
+        gap: 9px;
+      }
+
+      .btn-export {
+        flex: 1;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        border: none;
+        border-radius: 8px;
+        color: #0d0f18;
+        font-family: var(--font);
+        font-size: 13px;
+        font-weight: 800;
+        padding: 11px;
+        cursor: pointer;
+        letter-spacing: 0.04em;
+        transition:
+          opacity 0.15s,
+          transform 0.1s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .btn-export:hover {
+        opacity: 0.88;
+        transform: translateY(-1px);
+      }
+      .btn-export:active {
+        transform: translateY(0);
+      }
+      .btn-export:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .status {
+        font-size: 11px;
+        color: var(--muted);
+        text-align: center;
+        padding: 0 18px 12px;
+        min-height: 18px;
+      }
+      .status.ok {
+        color: var(--green);
+      }
+      .status.err {
+        color: var(--danger);
+      }
+
+      #loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 44px;
+        gap: 14px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .spinner {
+        width: 26px;
+        height: 26px;
+        border: 2px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .no-tables {
+        text-align: center;
+        padding: 34px 18px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.7;
+      }
+
+      .badge {
+        background: var(--accent);
+        color: #0d0f18;
+        font-size: 10px;
+        font-weight: 800;
+        border-radius: 4px;
+        padding: 3px 6px 2px 6px;
+      }
+      .badge-yellow {
+        background: var(--yellow);
+        color: #000;
+        font-size: 10px;
+        font-weight: 800;
+        border-radius: 4px;
+        padding: 3px 6px 2px 6px;
+      }
+
+      /* ── MODAL ─────────────────────────────────── */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.65);
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-overlay.visible {
+        display: flex;
+      }
+      .modal {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 22px;
+        width: 300px;
+      }
+      .modal h3 {
+        font-size: 14px;
+        margin-bottom: 14px;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .modal input {
+        margin-bottom: 12px;
+      }
+      .modal-btns {
+        display: flex;
+        gap: 9px;
+      }
+      .modal-btns button {
+        flex: 1;
+        padding: 9px;
+        border-radius: 7px;
+        font-family: var(--font);
+        font-size: 12px;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--surface2);
+        color: var(--text);
+        transition: all 0.15s;
+      }
+      .modal-btns .btn-confirm {
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        border: none;
+        color: #0d0f18;
+        font-weight: 800;
+      }
+
+      .hint {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 7px;
+        line-height: 1.6;
+      }
+
+      .icon {
+        width: 20px;
+        height: 20px;
+        filter: invert(99%) sepia(3%) saturate(423%) hue-rotate(299deg)
+          brightness(119%) contrast(100%);
+      }
+      .icon.dark {
+        filter: invert(0%) sepia(54%) saturate(2551%) hue-rotate(143deg)
+          brightness(88%) contrast(106%);
+      }
+      .icon.extra-small {
+        width: 10px;
+        height: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <img src="icons/download.svg" alt="logo" class="icon" />
+      </div>
+      <div>
+        <h1>CRM Table Exporter</h1>
+        <span>Экспорт таблиц в Excel / 1С</span>
+      </div>
+    </header>
+
+    <div id="loading">
+      <div class="spinner"></div>
+      <span>Поиск таблиц на странице...</span>
+    </div>
+
+    <div id="app" style="display: none">
+      <div class="section">
+        <div class="section-title">Таблица</div>
+        <select id="tableSelect"></select>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          Пресет
+          <span class="badge-yellow" id="presetBadge" style="display: none"
+            >АКТИВЕН</span
+          >
+        </div>
+        <div class="preset-row">
+          <select id="presetSelect"></select>
+          <button class="btn-save-preset" id="savePresetBtn">
+            <img src="icons/save.svg" alt="save icon" class="icon" />
+            Сохранить
+          </button>
+          <button
+            class="btn-preset-del"
+            id="delPresetBtn"
+            title="Удалить пресет"
+          >
+            <img src="icons/trash.svg" alt="delete icon" class="icon" />
+          </button>
+        </div>
+        <div class="preset-info" id="presetInfo"></div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="columns">Столбцы</div>
+        <div class="tab" data-tab="mapping">Маппинг</div>
+        <div class="tab" data-tab="format">Форматирование</div>
+      </div>
+
+      <div class="tab-panel active" id="tab-columns">
+        <div class="section">
+          <div class="col-actions">
+            <button class="btn-sm" id="selAll">Выбрать все</button>
+            <button class="btn-sm" id="selNone">Снять все</button>
+            <span
+              style="margin-left: auto; font-size: 11px; color: var(--muted)"
+              >Выбрано: <span id="colBadge">0</span></span
+            >
+          </div>
+          <div class="columns-grid" id="colGrid"></div>
+          <div class="hint">
+            При активном пресете порядок задаётся маппингом, не выбором
+            столбцов.
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-mapping">
+        <div class="section">
+          <div class="hint" style="margin-bottom: 10px">
+            <strong style="color: var(--green)">Зелёным</strong> — фиксированные
+            значения. Кнопка <strong>⇄</strong> переключает тип источника.
+          </div>
+          <table class="mapping-table">
+            <thead>
+              <tr>
+                <th>Столбец в файле</th>
+                <th class="map-arrow"></th>
+                <th>Источник (столбец CRM или значение)</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="mappingBody"></tbody>
+          </table>
+          <button class="btn-add-row" id="addMappingRow">
+            + Добавить строку
+          </button>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-format">
+        <div class="section">
+          <div class="rules-list" id="rulesList"></div>
+          <button class="btn-add" id="addRule">+ Добавить правило</button>
+          <div class="hint">
+            Trim / UPPER / lower / Замена / Удалить символы / Дата -> ДД.ММ.ГГГГ
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <button class="btn-export" id="exportBtn">
+          <img src="icons/download.svg" alt="download icon" class="icon dark" />
+          Скачать XLSX
+        </button>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div id="noTables" class="no-tables" style="display: none">
+      На этой странице таблиц не найдено.<br />
+      Перейдите на страницу с таблицей и повторите.
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal">
+        <h3>
+          <img src="icons/save.svg" alt="save icon" class="icon" /><span
+            >Сохранить пресет</span
+          >
+        </h3>
+        <input
+          type="text"
+          id="presetNameInput"
+          placeholder="Название пресета..."
+        />
+        <div class="modal-btns">
+          <button id="modalCancel">Отмена</button>
+          <button class="btn-confirm" id="modalConfirm">Сохранить</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="xlsx.full.min.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
