@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CRM Table Exporter",
-  "version": "1.0",
+  "version": "1.2",
   "description": "Экспорт таблиц из CRM в Excel с выбором столбцов и форматированием",
   "permissions": ["activeTab", "scripting"],
   "action": {

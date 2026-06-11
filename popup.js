@@ -8,7 +8,7 @@ let activePreset = null;
 let exportBase = null;
 
 const BUILTIN_PRESETS = {
-  'Шаблон ОСАГО': {
+  'Бордеро ОСАГО': {
     selectedCols: null,
     exportFormat: 'xls', // старый формат для 1С
     mappingRows: [
@@ -64,7 +64,7 @@ const BUILTIN_PRESETS = {
     rules: [],
     builtin: true,
   },
-  'Шаблон КАСКО': {
+  'Бордеро КАСКО': {
     selectedCols: null,
     exportFormat: 'xls', // старый формат для 1С
     mappingRows: [
@@ -113,6 +113,186 @@ const BUILTIN_PRESETS = {
         sourceValue: 'Страховая премия',
       },
       { targetName: 'Валюта', sourceType: 'col', sourceValue: 'Валюта' },
+      {
+        targetName: 'Страхователь',
+        sourceType: 'col',
+        sourceValue: 'ФИО/Наименование',
+      },
+      { targetName: 'ЮЛ/ФЛ', sourceType: 'fixed', sourceValue: 'ФЛ' },
+      { targetName: 'Слип', sourceType: 'fixed', sourceValue: '' },
+    ],
+    rules: [],
+    builtin: true,
+  },
+  'Бордеро ВЗР': {
+    selectedCols: null,
+    exportFormat: 'xls', // старый формат для 1С
+    mappingRows: [
+      {
+        targetName: 'Номер полиса',
+        sourceType: 'col',
+        sourceValue: 'Полис',
+        transform: 'extractNumber',
+      },
+      {
+        targetName: 'Серия',
+        sourceType: 'fixed',
+        sourceValue: 'ВЗР-',
+      },
+      {
+        targetName: 'Застрахованное лицо',
+        sourceType: 'col',
+        sourceValue: 'Наименование',
+      },
+      {
+        targetName: 'Дата начала',
+        sourceType: 'col',
+        sourceValue: 'Дата начала',
+        transform: 'date',
+      },
+      {
+        targetName: 'Дата окончания',
+        sourceType: 'col',
+        sourceValue: 'Дата окончания',
+        transform: 'date',
+      },
+      {
+        targetName: 'Дата оформления полиса',
+        sourceType: 'col',
+        sourceValue: 'Дата оформления',
+        transform: 'date',
+      },
+      {
+        targetName: 'Страх. сумма в валюте',
+        sourceType: 'col',
+        sourceValue: 'Страховая сумма',
+      },
+      {
+        targetName: 'Страх.премия в валюте вкл НсП 2%',
+        sourceType: 'col',
+        sourceValue: 'Страховая премия',
+      },
+      { targetName: 'Валюта', sourceType: 'fixed', sourceValue: 'USD' },
+      {
+        targetName: 'Страхователь',
+        sourceType: 'col',
+        sourceValue: 'Наименование',
+      },
+      { targetName: 'ЮЛ/ФЛ', sourceType: 'fixed', sourceValue: 'ФЛ' },
+      { targetName: 'Слип', sourceType: 'fixed', sourceValue: '' },
+    ],
+    rules: [],
+    builtin: true,
+  },
+  'Бордеро ОППП': {
+    selectedCols: null,
+    exportFormat: 'xls', // старый формат для 1С
+    mappingRows: [
+      {
+        targetName: 'Номер полиса',
+        sourceType: 'col',
+        sourceValue: 'Полис',
+        transform: 'extractNumber',
+      },
+      {
+        targetName: 'Серия',
+        sourceType: 'fixed',
+        sourceValue: 'ОППП - ',
+      },
+      {
+        targetName: 'Застрахованное лицо',
+        sourceType: 'col',
+        sourceValue: 'ФИО/Наименование',
+      },
+      {
+        targetName: 'Дата начала',
+        sourceType: 'col',
+        sourceValue: 'Дата начала',
+        transform: 'date',
+      },
+      {
+        targetName: 'Дата окончания',
+        sourceType: 'col',
+        sourceValue: 'Дата окончания',
+        transform: 'date',
+      },
+      {
+        targetName: 'Дата оформления полиса',
+        sourceType: 'col',
+        sourceValue: 'Дата оформления',
+        transform: 'date',
+      },
+      {
+        targetName: 'Страх. сумма в валюте',
+        sourceType: 'col',
+        sourceValue: 'Страховая сумма',
+      },
+      {
+        targetName: 'Страх.премия в валюте вкл НсП 2%',
+        sourceType: 'col',
+        sourceValue: 'Страховая премия',
+      },
+      { targetName: 'Валюта', sourceType: 'fixed', sourceValue: 'KGS' },
+      {
+        targetName: 'Страхователь',
+        sourceType: 'col',
+        sourceValue: 'ФИО/Наименование',
+      },
+      { targetName: 'ЮЛ/ФЛ', sourceType: 'fixed', sourceValue: 'ФЛ' },
+      { targetName: 'Слип', sourceType: 'fixed', sourceValue: '' },
+    ],
+    rules: [],
+    builtin: true,
+  },
+  'Бордеро ОПОГ': {
+    selectedCols: null,
+    exportFormat: 'xls', // старый формат для 1С
+    mappingRows: [
+      {
+        targetName: 'Номер полиса',
+        sourceType: 'col',
+        sourceValue: 'Полис',
+        transform: 'extractNumber',
+      },
+      {
+        targetName: 'Серия',
+        sourceType: 'fixed',
+        sourceValue: 'ОПОГ -',
+      },
+      {
+        targetName: 'Застрахованное лицо',
+        sourceType: 'col',
+        sourceValue: 'ФИО/Наименование',
+      },
+      {
+        targetName: 'Дата начала',
+        sourceType: 'col',
+        sourceValue: 'Дата начала',
+        transform: 'date',
+      },
+      {
+        targetName: 'Дата окончания',
+        sourceType: 'col',
+        sourceValue: 'Дата окончания',
+        transform: 'date',
+      },
+      {
+        targetName: 'Дата оформления полиса',
+        sourceType: 'col',
+        sourceValue: 'Дата оформления',
+        transform: 'date',
+      },
+      {
+        targetName: 'Страх. сумма в валюте',
+        sourceType: 'col',
+        sourceValue: 'Страховая сумма',
+      },
+      {
+        targetName: 'Страх.премия в валюте вкл НсП %',
+        sourceType: 'col',
+        sourceValue: 'Страховая премия',
+      },
+      { targetName: 'Валюта', sourceType: 'fixed', sourceValue: 'KGS' },
       {
         targetName: 'Страхователь',
         sourceType: 'col',
@@ -202,7 +382,7 @@ function buildTableSelect() {
 // ── Preset select ─────────────────────────────────────────────────────────────
 function buildPresetSelect() {
   const sel = document.getElementById('presetSelect');
-  const names = ['— Без пресета —', ...Object.keys(presets)];
+  const names = ['— Без шаблона —', ...Object.keys(presets)];
   sel.innerHTML = names.map((n) => `<option>${n}</option>`).join('');
   sel.addEventListener('change', () => applyPreset(sel.value));
 }
@@ -211,7 +391,7 @@ function applyPreset(name) {
   const badge = document.getElementById('presetBadge');
   const info = document.getElementById('presetInfo');
 
-  if (name === '— Без пресета —') {
+  if (name === '— Без шаблона —') {
     activePreset = null;
     badge.style.display = 'none';
     info.classList.remove('visible');
@@ -258,15 +438,15 @@ function bindPresetButtons() {
   document.getElementById('delPresetBtn').addEventListener('click', () => {
     const sel = document.getElementById('presetSelect');
     const name = sel.value;
-    if (name === '— Без пресета —') return;
+    if (name === '— Без шаблона —') return;
     if (presets[name]?.builtin) {
-      setStatus('Встроенный пресет нельзя удалить', 'err');
+      setStatus('Встроенный шаблон нельзя удалить', 'err');
       return;
     }
     delete presets[name];
     saveStoredPresets();
     buildPresetSelect();
-    applyPreset('— Без пресета —');
+    applyPreset('— Без шаблона —');
   });
 }
 
@@ -287,7 +467,7 @@ function bindModal() {
     document.getElementById('presetSelect').value = name;
     applyPreset(name);
     document.getElementById('modalOverlay').classList.remove('visible');
-    setStatus(`Пресет «${name}» сохранён`, 'ok');
+    setStatus(`Шаблон «${name}» сохранён`, 'ok');
   });
 }
 
