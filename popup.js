@@ -395,7 +395,8 @@ function applyPreset(name) {
     activePreset = null;
     badge.style.display = 'none';
     info.classList.remove('visible');
-    document.getElementById('exportBtn').innerHTML = `<img src="icons/download.svg" alt="download icon" class="icon dark" />
+    document.getElementById('exportBtn').innerHTML =
+      `<img src="icons/download.svg" alt="download icon" class="icon dark" />
           Скачать XLSX`;
     return;
   }
@@ -595,7 +596,8 @@ function renderMapping() {
       const toggleBtn = document.createElement('button');
       toggleBtn.className = 'btn-sm';
       toggleBtn.title = 'Переключить на столбец CRM';
-      toggleBtn.innerHTML = '<img src="icons/repeat.svg" alt="repeat icon" class="icon extra-small" />';
+      toggleBtn.innerHTML =
+        '<img src="icons/repeat.svg" alt="repeat icon" class="icon extra-small" />';
       toggleBtn.style.flexShrink = '0';
       toggleBtn.addEventListener('click', () => {
         mappingRows[idx].sourceType = 'col';
@@ -623,7 +625,8 @@ function renderMapping() {
       const toggleBtn = document.createElement('button');
       toggleBtn.className = 'btn-sm';
       toggleBtn.title = 'Переключить на фиксированное значение';
-      toggleBtn.innerHTML = '<img src="icons/repeat.svg" alt="repeat icon" class="icon extra-small" />';
+      toggleBtn.innerHTML =
+        '<img src="icons/repeat.svg" alt="repeat icon" class="icon extra-small" />';
       toggleBtn.style.flexShrink = '0';
       toggleBtn.addEventListener('click', () => {
         mappingRows[idx].sourceType = 'fixed';
@@ -765,7 +768,11 @@ document
 // "ОСАГО - 06 51369" → "51369"
 // "68638" → "68638"
 function extractNumber(value) {
-  const matches = String(value).match(/\d+/g);
+  const str = String(value ?? '');
+  // Если есть формат с дробью через slash, вернуть его целиком (например 25/2192)
+  const frac = str.match(/(\d+\/\d+)/);
+  if (frac) return frac[1];
+  const matches = str.match(/\d+/g);
   if (!matches) return value;
   return matches[matches.length - 1]; // последняя группа цифр
 }
