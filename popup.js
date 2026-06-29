@@ -304,6 +304,66 @@ const BUILTIN_PRESETS = {
     rules: [],
     builtin: true,
   },
+  'Бордеро НСЗ БТ': {
+    selectedCols: null,
+    exportFormat: 'xls', // старый формат для 1С
+    mappingRows: [
+      {
+        targetName: 'Номер полиса',
+        sourceType: 'col',
+        sourceValue: 'Полис',
+        transform: 'extractNumber',
+      },
+      {
+        targetName: 'Серия',
+        sourceType: 'fixed',
+        sourceValue: 'НСЗ _ БТ - ',
+      },
+      {
+        targetName: 'Застрахованное лицо',
+        sourceType: 'col',
+        sourceValue: 'Наименование',
+      },
+      {
+        targetName: 'Дата начала',
+        sourceType: 'col',
+        sourceValue: 'Дата начала',
+        transform: 'date',
+      },
+      {
+        targetName: 'Дата окончания',
+        sourceType: 'col',
+        sourceValue: 'Дата окончания',
+        transform: 'date',
+      },
+      {
+        targetName: 'Дата оформления',
+        sourceType: 'col',
+        sourceValue: 'Дата оформления',
+        transform: 'date',
+      },
+      {
+        targetName: 'Страх. сумма в валюте',
+        sourceType: 'col',
+        sourceValue: 'Страховая сумма',
+      },
+      {
+        targetName: 'Страх.премия в валюте вкл НсП 2%',
+        sourceType: 'col',
+        sourceValue: 'Страховая премия',
+      },
+      { targetName: 'Валюта', sourceType: 'fixed', sourceValue: 'KGS' },
+      {
+        targetName: 'Страхователь',
+        sourceType: 'col',
+        sourceValue: 'Наименование',
+      },
+      { targetName: 'ЮЛ/ФЛ', sourceType: 'fixed', sourceValue: 'ФЛ' },
+      { targetName: 'Слип', sourceType: 'fixed', sourceValue: '' },
+    ],
+    rules: [],
+    builtin: true,
+  },
 };
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
