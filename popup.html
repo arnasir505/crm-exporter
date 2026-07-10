@@ -297,6 +297,49 @@
         align-items: center;
       }
 
+      .filter-section {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 10px;
+        padding: 10px;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+      }
+
+      .filter-row {
+        display: flex;
+        gap: 8px;
+        align-items: end;
+        flex-wrap: wrap;
+      }
+
+      .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+        min-width: 120px;
+      }
+
+      .filter-group label {
+        font-size: 10px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .filter-actions {
+        display: flex;
+        gap: 7px;
+        flex-shrink: 0;
+      }
+
+      .filter-actions .btn-sm {
+        height: 32px;
+      }
+
       .btn-sm {
         background: var(--surface2);
         border: 1px solid var(--border);
@@ -704,6 +747,31 @@
               style="margin-left: auto; font-size: 11px; color: var(--muted)"
               >Выбрано: <span id="colBadge">0</span></span
             >
+          </div>
+          <div class="filter-section">
+            <div class="section-title">Фильтр строк</div>
+            <div class="filter-row">
+              <div class="filter-group">
+                <label for="filterColumnSelect">Столбец</label>
+                <select id="filterColumnSelect"></select>
+              </div>
+              <div class="filter-group">
+                <label for="filterValueInput">Значение</label>
+                <input
+                  id="filterValueInput"
+                  type="text"
+                  placeholder="Например: активен"
+                />
+              </div>
+              <div class="filter-actions">
+                <button class="btn-sm" id="applyFilterBtn">Применить</button>
+                <button class="btn-sm" id="clearFilterBtn">Сбросить</button>
+              </div>
+            </div>
+            <div class="hint">
+              Экспортируются только строки, где выбранный столбец содержит это
+              значение.
+            </div>
           </div>
           <div class="columns-grid" id="colGrid"></div>
           <div class="hint">

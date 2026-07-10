@@ -364,6 +364,66 @@ const BUILTIN_PRESETS = {
     rules: [],
     builtin: true,
   },
+  'Бордеро MEGAPAY': {
+    selectedCols: null,
+    exportFormat: 'xls', // старый формат для 1С
+    mappingRows: [
+      {
+        targetName: 'Номер полиса',
+        sourceType: 'col',
+        sourceValue: 'Полис',
+        transform: 'extractNumber',
+      },
+      {
+        targetName: 'Серия',
+        sourceType: 'fixed',
+        sourceValue: 'ОСАГО 06-',
+      },
+      {
+        targetName: 'Застрахованное лицо',
+        sourceType: 'col',
+        sourceValue: 'Наименование',
+      },
+      {
+        targetName: 'Дата начала',
+        sourceType: 'col',
+        sourceValue: 'Дата начала',
+        transform: 'date',
+      },
+      {
+        targetName: 'Дата окончания',
+        sourceType: 'col',
+        sourceValue: 'Дата окончания',
+        transform: 'date',
+      },
+      {
+        targetName: 'Дата оформления',
+        sourceType: 'col',
+        sourceValue: 'Дата оформления',
+        transform: 'date',
+      },
+      {
+        targetName: 'Страх. сумма в валюте',
+        sourceType: 'col',
+        sourceValue: 'Страховая сумма',
+      },
+      {
+        targetName: 'Страх.премия в валюте вкл НсП 2%',
+        sourceType: 'col',
+        sourceValue: 'Страховая премия',
+      },
+      { targetName: 'Валюта', sourceType: 'fixed', sourceValue: 'KGS' },
+      {
+        targetName: 'Страхователь',
+        sourceType: 'col',
+        sourceValue: 'Наименование',
+      },
+      { targetName: 'ЮЛ/ФЛ', sourceType: 'fixed', sourceValue: 'ФЛ' },
+      { targetName: 'Слип', sourceType: 'fixed', sourceValue: '' },
+    ],
+    rules: [],
+    builtin: true,
+  },
 };
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
@@ -396,11 +456,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('app').style.display = 'block';
   buildTableSelect();
+  populateFilterColumnSelect();
   buildPresetSelect();
   buildColGrid(0);
   renderMapping();
   bindTabs();
   bindPresetButtons();
+  bindFilterControls();
   bindExport();
   bindModal();
 });
@@ -436,6 +498,79 @@ function buildTableSelect() {
   sel.addEventListener('change', () => {
     buildColGrid(+sel.value);
     renderMapping();
+    populateFilterColumnSelect();
+  });
+}
+
+function populateFilterColumnSelect() {
+  const sel = document.getElementById('filterColumnSelect');
+  if (!sel) return;
+  const headers = currentHeaders();
+  const currentValue = sel.value;
+  sel.innerHTML = headers
+    .map((h, i) => `<option value="${i}">${h}</option>`)
+    .join('');
+  if (headers.length) {
+    const fallback = currentValue && headers[+currentValue]
+      ? currentValue
+      : '0';
+    sel.value = fallback;
+  }
+}
+
+function getRowFilter() {
+  const sel = document.getElementById('filterColumnSelect');
+  const input = document.getElementById('filterValueInput');
+  if (!sel || !input) return { active: false, columnIndex: -1, value: '' };
+
+  const columnIndex = Number.parseInt(sel.value, 10);
+  const value = String(input.value ?? '').trim();
+  return {
+    active: Number.isInteger(columnIndex) && value.length > 0,
+    columnIndex,
+    value,
+  };
+}
+
+function filterRows(rows, headers) {
+  const filter = getRowFilter();
+  if (!filter.active || filter.columnIndex < 0) return rows;
+
+  const needle = filter.value.toLowerCase();
+  return rows.filter((row) => {
+    const cellValue = String(row[filter.columnIndex] ?? '').toLowerCase();
+    return cellValue.includes(needle);
+  });
+}
+
+function bindFilterControls() {
+  const input = document.getElementById('filterValueInput');
+  const applyBtn = document.getElementById('applyFilterBtn');
+  const clearBtn = document.getElementById('clearFilterBtn');
+  if (!input || !applyBtn || !clearBtn) return;
+
+  applyBtn.addEventListener('click', () => {
+    const filter = getRowFilter();
+    if (!filter.active) {
+      setStatus('Введите значение для фильтра', 'err');
+      return;
+    }
+    const headers = currentHeaders();
+    const columnName = headers[filter.columnIndex] || 'столбец';
+    setStatus(`Фильтр активен: ${columnName} содержит «${filter.value}»`, 'ok');
+  });
+
+  clearBtn.addEventListener('click', () => {
+    input.value = '';
+    populateFilterColumnSelect();
+    setStatus('Фильтр сброшен', 'ok');
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyBtn.click();
+    }
   });
 }
 
@@ -930,6 +1065,12 @@ function doExport() {
 
   const preset = activePreset ? presets[activePreset] : null;
   const exportFormat = preset?.exportFormat || 'xlsx';
+  const filteredRows = filterRows(t.data, t.headers);
+
+  if (getRowFilter().active && filteredRows.length === 0) {
+    setStatus('По фильтру не найдено строк', 'err');
+    return;
+  }
 
   if (activePreset && mappingRows.length > 0) {
     const currencyRowIdx = mappingRows.findIndex(
@@ -941,7 +1082,7 @@ function doExport() {
     if (currencyRowIdx >= 0) {
       // Group rows by currency when a currency mapping exists
       const groups = new Map();
-      t.data.forEach((row) => {
+      filteredRows.forEach((row) => {
         const currency = getMappingValue(
           row,
           mappingRows[currencyRowIdx],
@@ -987,7 +1128,7 @@ function doExport() {
   let wsData = [];
   if (activePreset && mappingRows.length > 0) {
     // Preset / mapping mode
-    wsData = buildPresetWorksheetData(t.data, t.headers);
+    wsData = buildPresetWorksheetData(filteredRows, t.headers);
   } else {
     // Free column selection mode
     if (!selectedCols.size) {
@@ -996,7 +1137,7 @@ function doExport() {
     }
     const colList = [...selectedCols].sort((a, b) => a - b);
     wsData.push(colList.map((i) => t.headers[i]));
-    t.data.forEach((row) => {
+    filteredRows.forEach((row) => {
       wsData.push(colList.map((i) => applyRules(row[i] ?? '', i)));
     });
   }
@@ -1019,7 +1160,7 @@ function doExport() {
     XLSX.writeFile(wb, base + '.xlsx');
   }
 
-  setStatus(`✓ ${t.data.length} строк → ${exportFormat.toUpperCase()}`, 'ok');
+  setStatus(`✓ ${filteredRows.length} строк → ${exportFormat.toUpperCase()}`, 'ok');
 }
 
 function buildPresetWorksheetData(rows, headers) {
