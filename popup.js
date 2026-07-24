@@ -51,6 +51,7 @@ const BUILTIN_PRESETS = {
         targetName: 'Страх.премия в валюте вкл НсП 3%',
         sourceType: 'col',
         sourceValue: 'Страховая премия',
+        transform: 'decimalComma',
       },
       { targetName: 'Валюта', sourceType: 'fixed', sourceValue: 'KGS' },
       {
@@ -106,6 +107,7 @@ const BUILTIN_PRESETS = {
         targetName: 'Страх. сумма в валюте',
         sourceType: 'col',
         sourceValue: 'Страховая сумма',
+        transform: 'decimalComma',
       },
       {
         targetName: 'Страх,премия в валюте вкл НсП 3%',
@@ -171,6 +173,7 @@ const BUILTIN_PRESETS = {
         targetName: 'Страх.премия в валюте вкл НсП 2%',
         sourceType: 'col',
         sourceValue: 'Страховая премия',
+        transform: 'decimalComma',
       },
       { targetName: 'Валюта', sourceType: 'fixed', sourceValue: 'USD' },
       {
@@ -231,6 +234,7 @@ const BUILTIN_PRESETS = {
         targetName: 'Страх.премия в валюте вкл НсП 2%',
         sourceType: 'col',
         sourceValue: 'Страховая премия',
+        transform: 'decimalComma',
       },
       { targetName: 'Валюта', sourceType: 'fixed', sourceValue: 'KGS' },
       {
@@ -291,6 +295,7 @@ const BUILTIN_PRESETS = {
         targetName: 'Страх.премия в валюте вкл НсП %',
         sourceType: 'col',
         sourceValue: 'Страховая премия',
+        transform: 'decimalComma',
       },
       { targetName: 'Валюта', sourceType: 'fixed', sourceValue: 'KGS' },
       {
@@ -351,6 +356,7 @@ const BUILTIN_PRESETS = {
         targetName: 'Страх.премия в валюте вкл НсП 2%',
         sourceType: 'col',
         sourceValue: 'Страховая премия',
+        transform: 'decimalComma',
       },
       { targetName: 'Валюта', sourceType: 'fixed', sourceValue: 'KGS' },
       {
@@ -411,6 +417,7 @@ const BUILTIN_PRESETS = {
         targetName: 'Страх.премия в валюте вкл НсП 2%',
         sourceType: 'col',
         sourceValue: 'Страховая премия',
+        transform: 'decimalComma',
       },
       { targetName: 'Валюта', sourceType: 'fixed', sourceValue: 'KGS' },
       {
@@ -869,6 +876,7 @@ const FORMAT_TYPES = [
   { value: 'replace', label: 'Замена' },
   { value: 'remove', label: 'Удалить символы' },
   { value: 'date', label: 'Дата→ДД.ММ.ГГГГ' },
+  { value: 'decimalComma', label: 'Число→с запятой' },
 ];
 
 function addRuleRow(rule = { col: '*', type: 'trim', find: '', replace: '' }) {
@@ -994,10 +1002,17 @@ function changeDateFormat(value) {
   return str;
 }
 
+function changeDecimalSeparator(value) {
+  const str = String(value ?? '').trim();
+  if (!str) return str;
+  return str.replace(/\./g, ',');
+}
+
 function applyTransform(value, transform) {
   if (!transform) return value;
   if (transform === 'extractNumber') return extractNumber(value);
   if (transform === 'date') return changeDateFormat(value);
+  if (transform === 'decimalComma') return changeDecimalSeparator(value);
   return value;
 }
 
@@ -1048,6 +1063,9 @@ function applyRules(value, colIdx) {
         break;
       case 'date':
         v = changeDateFormat(v);
+        break;
+      case 'decimalComma':
+        v = changeDecimalSeparator(v);
         break;
     }
   }
