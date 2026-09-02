@@ -39,7 +39,7 @@ const BUILTIN_PRESETS = {
       {
         targetName: 'Дата оформления полиса',
         sourceType: 'col',
-        sourceValue: 'Дата начисления премии',
+        sourceValue: 'Дата создания',
         transform: 'date',
       },
       {
